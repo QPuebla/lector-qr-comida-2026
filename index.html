@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport"
-        content="width=device-width, initial-scale=1">
+    content="width=device-width, initial-scale=1">
 
-  <title>Lector QR - Comida 2026</title>
+  <title>Lector QR - Comida 2027</title>
 
   <style>
     body {
@@ -14,7 +14,6 @@
       margin: 0;
       padding: 20px;
     }
-
     .tarjeta {
       max-width: 440px;
       margin: 20px auto;
@@ -24,16 +23,11 @@
       box-shadow: 0 3px 12px #0002;
       text-align: center;
     }
-
-    h2 {
-      color: #941b80;
-    }
-
+    h2 { color: #941b80; }
     #lector {
       width: 100%;
       margin: 15px auto;
     }
-
     button {
       background: #941b80;
       color: white;
@@ -45,15 +39,8 @@
       margin: 8px 0;
       cursor: pointer;
     }
-
-    button:disabled {
-      background: #aaa;
-    }
-
-    .secundario {
-      background: #666;
-    }
-
+    button:disabled { background: #aaa; }
+    .secundario { background: #666; }
     .mensaje {
       padding: 12px;
       margin-top: 12px;
@@ -61,31 +48,24 @@
       background: #f1f1f1;
       overflow-wrap: anywhere;
     }
-
     .exito {
       background: #e3f5e8;
       color: #176b36;
     }
-
     .error {
       background: #ffe0e0;
       color: #a40000;
     }
-
-    .oculto {
-      display: none;
-    }
+    .oculto { display: none; }
   </style>
 
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 </head>
 
 <body>
-
 <div class="tarjeta">
-
   <h2>Control de acceso</h2>
-  <p>Comida de Fin de Año 2026</p>
+  <p>Comida de Fin de Año 2027</p>
 
   <button id="iniciar" onclick="iniciarCamara()">
     📷 Iniciar escáner QR
@@ -93,20 +73,21 @@
 
   <div id="lector"></div>
 
-  <button id="detener"
-          class="secundario oculto"
-          onclick="detenerCamara()">
+  <button id="detener" class="secundario oculto"
+    onclick="detenerCamara()">
     Detener cámara
+  </button>
+
+  <button class="secundario" onclick="volverRecepcion()">
+    🔎 Buscar invitado por nombre
   </button>
 
   <div id="mensaje" class="mensaje">
     Presiona el botón para comenzar.
   </div>
-
 </div>
 
 <script>
-  // Aplicación de recepción en Google Apps Script.
   const URL_RECEPCION =
     'https://script.google.com/macros/s/AKfycbwC8X-1T7ZhYpMKf2qWUi2fRM1Bjf3AlZhIGriJpKk8KNzz54o8J8v6nOsZPig7fWPk/exec';
 
@@ -116,21 +97,14 @@
   let procesando = false;
 
   function mostrarMensaje(texto, tipo = '') {
-    const elemento =
-      document.getElementById('mensaje');
-
+    const elemento = document.getElementById('mensaje');
     elemento.textContent = texto;
     elemento.className = 'mensaje';
-
-    if (tipo) {
-      elemento.classList.add(tipo);
-    }
+    if (tipo) elemento.classList.add(tipo);
   }
 
   async function iniciarCamara() {
-    if (activo || iniciando || procesando) {
-      return;
-    }
+    if (activo || iniciando || procesando) return;
 
     if (typeof Html5Qrcode === 'undefined') {
       mostrarMensaje(
@@ -141,10 +115,7 @@
     }
 
     iniciando = true;
-
-    document.getElementById('iniciar')
-      .disabled = true;
-
+    document.getElementById('iniciar').disabled = true;
     mostrarMensaje('Abriendo cámara...');
 
     try {
@@ -154,13 +125,14 @@
         { facingMode: 'environment' },
         {
           fps: 10,
-          qrbox: {
-            width: 220,
-            height: 220
-          }
+          qrbox: { width: 220, height: 220 }
         },
         function(codigo) {
           if (procesando) return;
+
+          const token = String(codigo || '').trim();
+
+          if (!token) return;
 
           procesando = true;
 
@@ -169,15 +141,6 @@
             'exito'
           );
 
-          const token = String(codigo).trim();
-
-          if (!token) {
-            procesando = false;
-            return;
-          }
-
-          // Detener la cámara antes de cambiar
-          // a la página de recepción.
           detenerCamara().finally(function() {
             const separador =
               URL_RECEPCION.includes('?') ? '&' : '?';
@@ -185,8 +148,8 @@
             const destino =
               URL_RECEPCION +
               separador +
-              'token=' +
-              encodeURIComponent(token);
+              'token=' + encodeURIComponent(token) +
+              '&origen=lector2027';
 
             window.location.assign(destino);
           });
@@ -199,9 +162,7 @@
       document.getElementById('detener')
         .classList.remove('oculto');
 
-      mostrarMensaje(
-        'Apunta la cámara al código QR.'
-      );
+      mostrarMensaje('Apunta la cámara al código QR.');
 
     } catch (error) {
       mostrarMensaje(
@@ -209,24 +170,18 @@
         (error.message || String(error)),
         'error'
       );
-
       lector = null;
 
     } finally {
       iniciando = false;
-
-      document.getElementById('iniciar')
-        .disabled = false;
+      document.getElementById('iniciar').disabled = false;
     }
   }
 
   async function detenerCamara() {
     if (lector) {
       try {
-        if (activo) {
-          await lector.stop();
-        }
-
+        if (activo) await lector.stop();
         lector.clear();
       } catch (error) {
         console.log(error);
@@ -239,7 +194,14 @@
     document.getElementById('detener')
       .classList.add('oculto');
   }
-</script>
 
+  async function volverRecepcion() {
+    if (procesando) return;
+
+    procesando = true;
+    await detenerCamara();
+    window.location.assign(URL_RECEPCION);
+  }
+</script>
 </body>
 </html>
